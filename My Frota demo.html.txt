@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyFrota Demo</title>
+    <!-- Inclui a biblioteca Tailwind CSS para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo para a fonte Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Barra de navegação lateral -->
+    <aside class="w-64 bg-gray-900 text-white p-6 shadow-lg">
+        <div class="text-2xl font-bold mb-8">MyFrota Demo</div>
+        <nav>
+            <ul>
+                <li><a href="#" class="nav-link block py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors duration-200" data-page="dashboard">Painel Principal</a></li>
+                <li><a href="#" class="nav-link block py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors duration-200" data-page="vehicles">Veículos</a></li>
+                <li><a href="#" class="nav-link block py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors duration-200" data-page="maintenances">Manutenções</a></li>
+                <li><a href="#" class="nav-link block py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors duration-200" data-page="fuelings">Abastecimentos</a></li>
+                <li><a href="#" class="nav-link block py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors duration-200" data-page="reports">Relatórios</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <main class="flex-1 p-8 overflow-y-auto">
+
+        <!-- Página: Painel Principal (Dashboard) -->
+        <div id="page-dashboard" class="page active">
+            <h1 class="text-3xl font-bold mb-6">Painel Principal</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="dashboard-stats">
+                <!-- Cards de estatísticas são injetados aqui via JS -->
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+                <h2 class="text-2xl font-semibold mb-4">Mapa da Frota (Mock)</h2>
+                <div class="relative bg-gray-200 rounded-lg h-96 flex items-center justify-center text-gray-500">
+                    <p>O mapa real estaria aqui mostrando a localização dos veículos.</p>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Alertas Importantes</h2>
+                <ul id="alert-list">
+                    <!-- Alertas de manutenção ou documentos vencidos são injetados aqui -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Página: Veículos -->
+        <div id="page-vehicles" class="page hidden">
+            <h1 class="text-3xl font-bold mb-6">Veículos</h1>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Placa</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Modelo</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Motorista</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Odômetro (km)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="vehicle-list">
+                            <!-- Lista de veículos injetada aqui via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página: Manutenções -->
+        <div id="page-maintenances" class="page hidden">
+            <h1 class="text-3xl font-bold mb-6">Manutenções</h1>
+            <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+                <h2 class="text-2xl font-semibold mb-4">Registrar Nova Manutenção</h2>
+                <form id="maintenance-form" class="space-y-4">
+                    <div>
+                        <label for="maintenance-vehicle" class="block text-sm font-medium text-gray-700">Veículo</label>
+                        <select id="maintenance-vehicle" name="vehicleId" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            <option value="">Selecione o veículo...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="maintenance-type" class="block text-sm font-medium text-gray-700">Tipo de Serviço</label>
+                        <input type="text" id="maintenance-type" name="type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="maintenance-cost" class="block text-sm font-medium text-gray-700">Custo Total (R$)</label>
+                        <input type="number" id="maintenance-cost" name="cost" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="maintenance-date" class="block text-sm font-medium text-gray-700">Data</label>
+                        <input type="date" id="maintenance-date" name="date" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors duration-200">Salvar Manutenção</button>
+                </form>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Histórico de Manutenções</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Veículo</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Custo (R$)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="maintenance-list">
+                            <!-- Lista de manutenções injetada aqui via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página: Abastecimentos -->
+        <div id="page-fuelings" class="page hidden">
+            <h1 class="text-3xl font-bold mb-6">Abastecimentos</h1>
+            <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+                <h2 class="text-2xl font-semibold mb-4">Registrar Novo Abastecimento</h2>
+                <form id="fueling-form" class="space-y-4">
+                    <div>
+                        <label for="fueling-vehicle" class="block text-sm font-medium text-gray-700">Veículo</label>
+                        <select id="fueling-vehicle" name="vehicleId" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            <option value="">Selecione o veículo...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="fueling-cost" class="block text-sm font-medium text-gray-700">Custo Total (R$)</label>
+                        <input type="number" id="fueling-cost" name="cost" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="fueling-liters" class="block text-sm font-medium text-gray-700">Quantidade (Litros)</label>
+                        <input type="number" id="fueling-liters" name="liters" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="fueling-odometer" class="block text-sm font-medium text-gray-700">Odômetro (km)</label>
+                        <input type="number" id="fueling-odometer" name="odometer" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="fueling-date" class="block text-sm font-medium text-gray-700">Data</label>
+                        <input type="date" id="fueling-date" name="date" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors duration-200">Salvar Abastecimento</button>
+                </form>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-semibold mb-4">Histórico de Abastecimentos</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Veículo</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Odômetro (km)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Custo (R$)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Litros</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="fueling-list">
+                            <!-- Lista de abastecimentos injetada aqui via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página: Relatórios -->
+        <div id="page-reports" class="page hidden">
+            <h1 class="text-3xl font-bold mb-6">Relatórios</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h2 class="text-2xl font-semibold mb-4">Consumo de Combustível por Veículo</h2>
+                    <div id="fuel-consumption-chart" class="h-64 flex items-center justify-center text-gray-500">
+                        <!-- O gráfico seria gerado aqui por uma biblioteca JS -->
+                        <p>Gráfico de barras mostrando o consumo médio (km/l) de cada veículo.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h2 class="text-2xl font-semibold mb-4">Custos Totais da Frota (Mock)</h2>
+                    <div id="total-cost-chart" class="h-64 flex items-center justify-center text-gray-500">
+                        <!-- O gráfico seria gerado aqui por uma biblioteca JS -->
+                        <p>Gráfico de linha mostrando os custos totais por mês.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Dados de demonstração
+        const vehicles = [
+            { id: 1, plate: 'ABC-1234', model: 'Fiat Uno', driver: 'João Silva', status: 'Ativo', odometer: 52145, maintenanceDue: '2025-10-20' },
+            { id: 2, plate: 'DEF-5678', model: 'VW Saveiro', driver: 'Maria Souza', status: 'Parado', odometer: 89321, maintenanceDue: '2025-09-15' },
+            { id: 3, plate: 'GHI-9012', model: 'Ford Transit', driver: 'Carlos Pereira', status: 'Ativo', odometer: 154789, maintenanceDue: '2025-07-30' }
+        ];
+
+        let maintenances = [
+            { id: 1, vehicleId: 3, type: 'Troca de Óleo', cost: 350.00, date: '2025-07-28' },
+            { id: 2, vehicleId: 1, type: 'Revisão Geral', cost: 1200.00, date: '2025-07-10' }
+        ];
+
+        let fuelings = [
+            { id: 1, vehicleId: 3, odometer: 154789, cost: 300.00, liters: 50, date: '2025-07-28' },
+            { id: 2, vehicleId: 1, odometer: 52145, cost: 250.00, liters: 42, date: '2025-07-25' },
+            { id: 3, vehicleId: 2, odometer: 89321, cost: 180.00, liters: 30, date: '2025-07-20' }
+        ];
+
+        // Mapeamento de IDs para nomes de veículos
+        const vehicleMap = vehicles.reduce((map, vehicle) => {
+            map[vehicle.id] = vehicle.model;
+            return map;
+        }, {});
+
+        // Elementos do DOM
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const dashboardStats = document.getElementById('dashboard-stats');
+        const alertList = document.getElementById('alert-list');
+        const vehicleList = document.getElementById('vehicle-list');
+        const maintenanceForm = document.getElementById('maintenance-form');
+        const maintenanceVehicleSelect = document.getElementById('maintenance-vehicle');
+        const maintenanceList = document.getElementById('maintenance-list');
+        const fuelingForm = document.getElementById('fueling-form');
+        const fuelingVehicleSelect = document.getElementById('fueling-vehicle');
+        const fuelingList = document.getElementById('fueling-list');
+
+        // Função para mostrar uma página e esconder as outras
+        function showPage(pageId) {
+            pages.forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('active');
+            });
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            updateActiveLink(pageId);
+        }
+
+        // Função para atualizar o link de navegação ativo
+        function updateActiveLink(pageId) {
+            navLinks.forEach(link => {
+                link.classList.remove('bg-gray-800');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('bg-gray-800');
+                }
+            });
+        }
+
+        // Funções de renderização de cada página
+        function renderDashboard() {
+            // Conta os veículos ativos
+            const activeVehicles = vehicles.filter(v => v.status === 'Ativo').length;
+            // Verifica manutenções pendentes (se a data de vencimento é no futuro)
+            const maintenanceDue = vehicles.filter(v => new Date(v.maintenanceDue) < new Date()).length;
+            // Calcula o custo total no mês (apenas para demonstração)
+            const totalCost = maintenances.reduce((sum, m) => sum + m.cost, 0) + fuelings.reduce((sum, f) => sum + f.cost, 0);
+
+            // Renderiza os cards de estatísticas
+            dashboardStats.innerHTML = `
+                <div class="bg-blue-500 text-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-xl font-semibold mb-2">Total de Veículos</h3>
+                    <p class="text-4xl font-bold">${vehicles.length}</p>
+                </div>
+                <div class="bg-green-500 text-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-xl font-semibold mb-2">Veículos Ativos</h3>
+                    <p class="text-4xl font-bold">${activeVehicles}</p>
+                </div>
+                <div class="bg-red-500 text-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-xl font-semibold mb-2">Manutenções Pendentes</h3>
+                    <p class="text-4xl font-bold">${maintenanceDue}</p>
+                </div>
+                <div class="bg-yellow-500 text-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-xl font-semibold mb-2">Custo Total (Mês)</h3>
+                    <p class="text-4xl font-bold">R$ ${totalCost.toFixed(2)}</p>
+                </div>
+            `;
+
+            // Renderiza os alertas de manutenções pendentes
+            alertList.innerHTML = '';
+            const today = new Date();
+            vehicles.forEach(vehicle => {
+                const maintenanceDate = new Date(vehicle.maintenanceDue);
+                if (maintenanceDate < today) {
+                    const alertItem = document.createElement('li');
+                    alertItem.className = 'bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-2';
+                    alertItem.innerHTML = `<strong>Atenção:</strong> Manutenção da placa <strong>${vehicle.plate}</strong> está vencida desde ${vehicle.maintenanceDue}.`;
+                    alertList.appendChild(alertItem);
+                }
+            });
+        }
+
+        function renderVehicles() {
+            vehicleList.innerHTML = '';
+            vehicles.forEach(vehicle => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-100 transition-colors duration-200';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">${vehicle.plate}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${vehicle.model}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${vehicle.driver}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${vehicle.status === 'Ativo' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
+                            ${vehicle.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">${vehicle.odometer}</td>
+                `;
+                vehicleList.appendChild(row);
+            });
+        }
+
+        function renderMaintenances() {
+            // Preenche o seletor de veículos no formulário
+            maintenanceVehicleSelect.innerHTML = '<option value="">Selecione o veículo...</option>';
+            vehicles.forEach(vehicle => {
+                const option = document.createElement('option');
+                option.value = vehicle.id;
+                option.textContent = `${vehicle.model} (${vehicle.plate})`;
+                maintenanceVehicleSelect.appendChild(option);
+            });
+
+            // Renderiza a lista de manutenções
+            maintenanceList.innerHTML = '';
+            maintenances.forEach(maintenance => {
+                const row = document.createElement('tr');
+                const vehicleModel = vehicleMap[maintenance.vehicleId];
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">${vehicleModel}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${maintenance.type}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">R$ ${maintenance.cost.toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${maintenance.date}</td>
+                `;
+                maintenanceList.appendChild(row);
+            });
+        }
+
+        function renderFuelings() {
+            // Preenche o seletor de veículos no formulário
+            fuelingVehicleSelect.innerHTML = '<option value="">Selecione o veículo...</option>';
+            vehicles.forEach(vehicle => {
+                const option = document.createElement('option');
+                option.value = vehicle.id;
+                option.textContent = `${vehicle.model} (${vehicle.plate})`;
+                fuelingVehicleSelect.appendChild(option);
+            });
+
+            // Renderiza a lista de abastecimentos
+            fuelingList.innerHTML = '';
+            fuelings.forEach(fueling => {
+                const row = document.createElement('tr');
+                const vehicleModel = vehicleMap[fueling.vehicleId];
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">${vehicleModel}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${fueling.odometer} km</td>
+                    <td class="px-6 py-4 whitespace-nowrap">R$ ${fueling.cost.toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${fueling.liters} L</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${fueling.date}</td>
+                `;
+                fuelingList.appendChild(row);
+            });
+        }
+
+        function renderReports() {
+            // Simulação de dados para os gráficos
+            const fuelData = {};
+            fuelings.forEach(f => {
+                if (!fuelData[f.vehicleId]) {
+                    fuelData[f.vehicleId] = { totalLiters: 0, totalCost: 0, count: 0 };
+                }
+                fuelData[f.vehicleId].totalLiters += f.liters;
+                fuelData[f.vehicleId].totalCost += f.cost;
+                fuelData[f.vehicleId].count++;
+            });
+
+            // Exemplo simples de como os dados seriam apresentados
+            const fuelConsumptionDiv = document.getElementById('fuel-consumption-chart');
+            fuelConsumptionDiv.innerHTML = '<p class="text-gray-500 mb-2">Custo médio por litro:</p>';
+            for (const id in fuelData) {
+                const vehicleName = vehicleMap[id];
+                const avgCostPerLiter = (fuelData[id].totalCost / fuelData[id].totalLiters).toFixed(2);
+                const p = document.createElement('p');
+                p.textContent = `${vehicleName}: R$ ${avgCostPerLiter} / Litro`;
+                p.className = 'text-lg font-medium';
+                fuelConsumptionDiv.appendChild(p);
+            }
+        }
+
+        // Lógica para alternar páginas
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = e.target.dataset.page;
+                showPage(pageId);
+                // Chama a função de renderização da página correspondente
+                switch (pageId) {
+                    case 'dashboard':
+                        renderDashboard();
+                        break;
+                    case 'vehicles':
+                        renderVehicles();
+                        break;
+                    case 'maintenances':
+                        renderMaintenances();
+                        break;
+                    case 'fuelings':
+                        renderFuelings();
+                        break;
+                    case 'reports':
+                        renderReports();
+                        break;
+                }
+            });
+        });
+
+        // Lógica para o formulário de Manutenções
+        maintenanceForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const newMaintenance = {
+                id: Date.now(),
+                vehicleId: parseInt(formData.get('vehicleId')),
+                type: formData.get('type'),
+                cost: parseFloat(formData.get('cost')),
+                date: formData.get('date')
+            };
+            maintenances.push(newMaintenance);
+            renderMaintenances();
+            e.target.reset();
+        });
+
+        // Lógica para o formulário de Abastecimentos
+        fuelingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const newFueling = {
+                id: Date.now(),
+                vehicleId: parseInt(formData.get('vehicleId')),
+                cost: parseFloat(formData.get('cost')),
+                liters: parseFloat(formData.get('liters')),
+                odometer: parseFloat(formData.get('odometer')),
+                date: formData.get('date')
+            };
+            fuelings.push(newFueling);
+            renderFuelings();
+            e.target.reset();
+        });
+
+        // Carrega a página inicial
+        window.onload = () => {
+            renderDashboard();
+            updateActiveLink('dashboard');
+        };
+    </script>
+</body>
+</html>
